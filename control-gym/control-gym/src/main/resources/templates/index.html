@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Pro | Sistema de Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f9; /* Gris muy claro azulado */
+            color: #333;
+            font-family: 'Open Sans', sans-serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: #1a2a3a;
+        }
+        .navbar {
+            background-color: #ffffff;
+            border-bottom: 3px solid #007bff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .navbar-brand {
+            color: #1a2a3a !important;
+            font-weight: 700;
+        }
+        .card {
+            background-color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .form-control, .form-select {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            color: #333;
+            padding: 10px;
+        }
+        .form-control:focus {
+            border-color: #007bff;
+            background-color: #fff;
+            box-shadow: none;
+        }
+        .table {
+            background-color: #fff;
+        }
+        .table thead {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            font-weight: 600;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        .badge-plan {
+            background-color: #e7f1ff;
+            color: #007bff;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid #cce5ff;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar mb-5">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+            <span class="fs-3">GYM<span class="text-primary">PRO</span></span>
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card p-4">
+                <h3 class="mb-4">Nuevo Registro</h3>
+                <form th:action="@{/guardar}" th:object="${nuevoSocio}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del Socio</label>
+                        <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej: James Hetfield" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo Electrónico</label>
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="usuario@gmail.com">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Tipo de Membresía</label>
+                        <select th:field="*{membresia}" class="form-select">
+                            <option value="Mensual">Membresía Mensual</option>
+                            <option value="Trimestral">Membresía Trimestral</option>
+                            <option value="Anual">Suscripción Anual</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Registrar Socio</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <h3 class="mb-4 text-dark">Panel de Socios</h3>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th class="text-muted">ID</th>
+                                <th>Nombre y Contacto</th>
+                                <th>Estado de Plan</th>
+                                <th class="text-end">Operaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${socios}">
+                                <td th:text="${s.id}" class="fw-bold text-muted"></td>
+                                <td>
+                                    <div class="fw-bold text-dark" th:text="${s.nombre}"></div>
+                                    <div class="small text-muted" th:text="${s.email}"></div>
+                                </td>
+                                <td>
+                                    <span class="badge-plan" th:text="${s.membresia}"></span>
+                                </td>
+                                <td class="text-end">
+                                    <a th:href="@{/eliminar/{id}(id=${s.id})}" 
+                                       class="btn btn-link text-danger text-decoration-none fw-bold"
+                                       onclick="return confirm('¿Eliminar registro permanentemente?')">
+                                        Dar de Baja
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(socios)}" class="text-center py-5">
+                    <img src="https://cdn-icons-png.flaticon.com/512/5087/5087579.png" width="80" class="mb-3 opacity-25">
+                    <p class="text-muted">No hay socios en la base de datos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center mt-5 py-4 text-muted border-top bg-white">
+    &copy; 2026 <strong>GymPro Admin</strong> - Gestión Tecnológica de Procesos 
+</footer>
+
+</body>
+</html>
